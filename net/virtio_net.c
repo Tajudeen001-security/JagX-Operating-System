@@ -59,7 +59,6 @@ static inline void outl(uint16_t p, uint32_t v) { __asm__ volatile("outl %0,%1":
 static inline uint32_t inl(uint16_t p) { uint32_t r; __asm__ volatile("inl %1,%0":"=a"(r):"Nd"(p)); return r; }
 static inline void outw(uint16_t p, uint16_t v) { __asm__ volatile("outw %0,%1"::"a"(v),"Nd"(p)); }
 static inline uint16_t inw(uint16_t p) { uint16_t r; __asm__ volatile("inw %1,%0":"=a"(r):"Nd"(p)); return r; }
-static inline void outb(uint16_t p, uint8_t v) { __asm__ volatile("outb %0,%1"::"a"(v),"Nd"(p)); }
 
 static uint32_t pci_read32(uint8_t bus, uint8_t slot, uint8_t func, uint8_t off) {
     outl(PCI_CONFIG_ADDRESS, (uint32_t)((bus<<16)|(slot<<11)|(func<<8)|(off&0xFC)|0x80000000));
