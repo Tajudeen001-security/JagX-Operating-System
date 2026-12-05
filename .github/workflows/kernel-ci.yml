@@ -1,0 +1,43 @@
+name: JagX OS kernel CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "kernel/**"
+      - ".github/workflows/kernel-ci.yml"
+  pull_request:
+    paths:
+      - "kernel/**"
+      - ".github/workflows/kernel-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-x86-prototype:
+    name: Build existing x86 kernel prototype
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential gcc-multilib binutils make
+
+      - name: Build kernel
+        working-directory: kernel
+        run: |
+          make clean
+          make
+
+      - name: Upload kernel artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jagx-os-x86-kernel-prototype
+          path: kernel/jagx.kernel
+          if-no-files-found: error
+          retention-days: 14
