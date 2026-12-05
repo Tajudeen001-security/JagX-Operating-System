@@ -24,7 +24,7 @@ OBJS = arch/x86_64/boot.o arch/x86_64/gdt.o arch/x86_64/idt.o arch/x86_64/pic.o 
   arch/x86_64/timer.o arch/x86_64/keyboard.o arch/x86_64/mouse.o arch/x86_64/irq.o \
   arch/x86_64/console.o arch/x86_64/framebuffer.o arch/x86_64/multiboot.o \
   arch/x86_64/boot_verify.o arch/x86_64/kernel.o \
-  mm/pmm.o mm/heap.o mm/paging.o fs/ramfs.o syscall/syscall.o \
+  mm/pmm.o mm/heap.o mm/paging.o ../fs/ramfs.o syscall/syscall.o \
   ../compositor/compositor.o ../net/net.o ../net/virtio_net.o ../net/dns.o ../net/tcp.o \
   ../net/ipv4.o ../net/udp.o ../net/http.o ../net/arp.o ../net/dhcp.o ../net/tls.o ../net/tls_crypto.o \
   ../net/wifi_hotspot.o \
