@@ -1,14 +1,16 @@
-name: JagX OS kernel CI
+name: JagX OS desktop build and CI
 
 on:
   push:
     branches: [main]
     paths:
       - "kernel/**"
+      - "boot/**"
       - ".github/workflows/kernel-ci.yml"
   pull_request:
     paths:
       - "kernel/**"
+      - "boot/**"
       - ".github/workflows/kernel-ci.yml"
   workflow_dispatch:
 
@@ -16,28 +18,41 @@ permissions:
   contents: read
 
 jobs:
-  build-x86-prototype:
-    name: Build existing x86 kernel prototype
+  build-pc-prototype:
+    name: Build PC/QEMU prototype
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Install build dependencies
+      - name: Install build and ISO dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential gcc-multilib binutils make
+          sudo apt-get install -y build-essential gcc-multilib binutils nasm make grub-pc-bin xorriso mtools
 
-      - name: Build kernel
+      - name: Build existing x86 kernel
         working-directory: kernel
         run: |
           make clean
           make
 
-      - name: Upload kernel artifact
+      - name: Build bootable PC test ISO
+        working-directory: kernel
+        run: make iso
+
+      - name: Verify generated files
+        run: |
+          test -s kernel/jagx.kernel
+          test -s boot/jagx.iso
+          file kernel/jagx.kernel
+          file boot/jagx.iso
+
+      - name: Upload PC test images
         uses: actions/upload-artifact@v4
         with:
-          name: jagx-os-x86-kernel-prototype
-          path: kernel/jagx.kernel
+          name: phoenix-x1-pc-test-images
+          path: |
+            kernel/jagx.kernel
+            boot/jagx.iso
           if-no-files-found: error
           retention-days: 14
