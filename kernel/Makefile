@@ -17,7 +17,7 @@ NASM ?= nasm
 
 CFLAGS = -std=gnu99 -ffreestanding -O2 -Wall -Wextra -fno-stack-protector -fno-pic -mno-red-zone \
   -I arch/x86_64 -I mm -I fs -I syscall -I ../compositor -I ../net -I ../userland -I ../crypto \
-  -I ../mobile -I ../mobile/hal -I ../apps -I ../i18n -I ../drivers -I ../pkg -I ../browser -I ../sdk \
+  -I ../mobile/hal -I ../apps -I ../i18n -I ../drivers -I ../pkg -I ../browser -I ../sdk \
   -I ../auth -I ../system
 LDFLAGS = -T linker.ld -nostdlib
 OBJS = arch/x86_64/boot.o arch/x86_64/gdt.o arch/x86_64/idt.o arch/x86_64/pic.o \
