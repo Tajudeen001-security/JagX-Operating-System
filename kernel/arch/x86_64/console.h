@@ -1,6 +1,8 @@
 #ifndef JAGX_CONSOLE_H
 #define JAGX_CONSOLE_H
 
+#include <stdint.h>
+
 void console_init(void);
 void console_clear(void);
 void console_write(const char* str);
