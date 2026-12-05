@@ -1,11 +1,20 @@
-CC ?= i686-elf-gcc
-AS ?= i686-elf-as
-LD ?= i686-elf-ld
-ifeq (,$(shell which i686-elf-gcc 2>/dev/null))
-  CC = gcc -m32
-  AS = as --32
-  LD = ld -m elf_i386
+# JagX OS experimental x86 Multiboot2 kernel.
+# This target is for PC/QEMU development. It is not the CM4 ARM64 target.
+
+ifeq ($(shell command -v i686-elf-gcc 2>/dev/null),)
+  CC := gcc -m32
+else
+  CC := i686-elf-gcc
 endif
+
+ifeq ($(shell command -v i686-elf-ld 2>/dev/null),)
+  LD := ld -m elf_i386
+else
+  LD := i686-elf-ld
+endif
+
+NASM ?= nasm
+
 CFLAGS = -std=gnu99 -ffreestanding -O2 -Wall -Wextra -fno-stack-protector -fno-pic -mno-red-zone \
   -I arch/x86_64 -I mm -I fs -I syscall -I ../compositor -I ../net -I ../userland -I ../crypto \
   -I ../mobile -I ../mobile/hal -I ../apps -I ../i18n -I ../drivers -I ../pkg -I ../browser -I ../sdk \
@@ -32,18 +41,25 @@ OBJS = arch/x86_64/boot.o arch/x86_64/gdt.o arch/x86_64/idt.o arch/x86_64/pic.o 
   ../i18n/lang.o ../drivers/driver.o ../drivers/stubs.o \
   ../pkg/jagxpkg.o ../pkg/bundle_apps.o \
   ../auth/auth.o ../system/power.o ../system/power_menu.o
+
 .PHONY: all clean run iso
 all: jagx.kernel
+
 jagx.kernel: $(OBJS) linker.ld
 	$(LD) $(LDFLAGS) -o $@ $(OBJS)
+
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
+
 %.o: %.asm
-	$(AS) $< -o $@
+	$(NASM) -f elf32 $< -o $@
+
 clean:
 	rm -f $(OBJS) jagx.kernel
+
 run: jagx.kernel
 	qemu-system-i386 -kernel jagx.kernel -m 256M -serial stdio \
 	  -netdev user,id=n0 -device virtio-net-pci,netdev=n0
+
 iso: jagx.kernel
 	cd ../boot && bash build-iso.sh
